@@ -56,11 +56,11 @@ jobs:
         done
 
   msrv:
-    name: MSRV (1.85)
+    name: MSRV (1.88)
 
     runs-on: ubuntu-latest
 
-    # The MSRV job answers "does this compile on 1.85", not "is it lint clean".
+    # The MSRV job answers "does this compile on 1.88", not "is it lint clean".
     # An older rustc has a different lint set, so denying warnings here would
     # fail on lints the stable jobs never see. Those jobs still deny warnings.
     env:
@@ -68,15 +68,14 @@ jobs:
 
     steps:
     - uses: actions/checkout@v7
-    - uses: dtolnay/rust-toolchain@1.85
+    - uses: dtolnay/rust-toolchain@1.88
     - uses: taiki-e/install-action@cargo-hack
     # Dev-dependencies (tokio, utoipa-axum, the actix-web dev-dep) require a
     # newer rustc than the library itself, so the MSRV only covers --no-dev-deps.
-    # utoipa 6 requires Rust 1.88, so the `utoipa` feature is exempt as well.
     - name: Build each feature in isolation
-      run: cargo hack --each-feature --exclude-features utoipa --no-dev-deps build --verbose
+      run: cargo hack --each-feature --no-dev-deps build --verbose
     - name: Build all features together
-      run: cargo build --verbose --features serde,json,xml,axum,poem,actix
+      run: cargo build --verbose --all-features
 
   package:
     name: Package
